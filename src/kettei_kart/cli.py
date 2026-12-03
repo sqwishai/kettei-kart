@@ -79,7 +79,24 @@ def main() -> None:
         action="store_true",
         help="Use the original 5 fps model views, without replay-added kart names",
     )
+    analyze = commands.add_parser(
+        "analyze", help="Relate recorded probabilities to later evaluator trouble; no API calls"
+    )
+    analyze.add_argument("run_directory", type=Path)
+    analyze.add_argument("--plot", type=Path, help="Also save a PNG; requires the 'analysis' extra")
     args = parser.parse_args()
+    if args.command == "analyze":
+        from .analysis import analyze_run, format_report
+
+        try:
+            report = analyze_run(args.run_directory, args.plot)
+        except (OSError, ValueError, RuntimeError) as error:
+            raise SystemExit(f"kettei-kart analyze: {error}") from None
+        print(format_report(report))
+        print(f"\nWrote {args.run_directory / 'analysis.json'}")
+        if args.plot is not None:
+            print(f"Wrote {args.plot}")
+        return
     if args.command == "render-duel":
         from .duel_render import render_duel
 
